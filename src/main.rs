@@ -1,7 +1,5 @@
 mod pendulum;
-mod phase_diagram;
-use pendulum::Pendulum;
-use phase_diagram::PhaseDiagram;
+use pendulum::{Pendulum, phase_diagram::PhaseDiagram};
 use raylib::prelude::*;
 
 const WIDTH: i32 = 800;

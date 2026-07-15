@@ -1,3 +1,5 @@
+pub mod phase_diagram;
+
 use raylib::color::Color;
 use raylib::consts::KeyboardKey;
 use raylib::drawing::RaylibDraw;
@@ -7,10 +9,10 @@ use std::f32::consts::PI;
 const GRAVITY: f32 = 9.8;
 
 pub struct Pendulum {
-  pub radius: f32,
-  pub angle: f32,
-  pub angular_velocity: f32,
-  pub damping: f32,
+  radius: f32,
+  angle: f32,
+  angular_velocity: f32,
+  damping: f32,
 }
 
 impl Pendulum {
