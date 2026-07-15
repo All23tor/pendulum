@@ -9,7 +9,7 @@ const HEIGHT: i32 = 600;
 
 fn main() {
   let (mut rl, th) = raylib::init().size(WIDTH, HEIGHT).build();
-  let mut pendulum = Pendulum::new(10.0);
+  let mut pendulum = Pendulum::new(15.0);
   pendulum.angle = 1.0;
 
   let pendulum_camera = Camera2D {

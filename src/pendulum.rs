@@ -9,19 +9,23 @@ pub struct Pendulum {
   pub radius: f32,
   pub angle: f32,
   pub angular_velocity: f32,
+  pub damping: f32,
 }
 
 impl Pendulum {
   pub fn new(radius: f32) -> Self {
-    return Self {
+    Self {
       radius,
       angle: 0.0,
       angular_velocity: 0.0,
-    };
+      damping: 0.0,
+    }
   }
 
   pub fn update(&mut self, dt: f32) {
-    let angular_acceleration = -GRAVITY / self.radius * f32::sin(self.angle);
+    let angular_acceleration =
+      -GRAVITY / self.radius * self.angle.sin() - self.damping * self.angular_velocity;
+
     self.angular_velocity += angular_acceleration * dt;
     self.angle += self.angular_velocity * dt;
   }
