@@ -1,5 +1,3 @@
-pub mod phase_diagram;
-
 use raylib::color::Color;
 use raylib::drawing::RaylibDraw;
 use raylib::math::Vector2;
@@ -37,5 +35,26 @@ impl Pendulum {
         let position = Vector2::new(1.0, 0.0).rotate(PI / 2.0 - self.angle) * self.radius;
         d.draw_line_v(origin, position, Color::BLACK);
         d.draw_circle_v(position, 0.5, Color::BLACK);
+    }
+}
+
+pub struct PhaseDiagram {
+    points: Vec<Vector2>,
+}
+
+impl PhaseDiagram {
+    pub fn new() -> Self {
+        Self { points: Vec::new() }
+    }
+
+    pub fn update(&mut self, pendulum: &Pendulum) {
+        let point = Vector2::new(pendulum.angle, -pendulum.angular_velocity);
+        self.points.push(point);
+    }
+
+    pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
+        for &point in &self.points {
+            d.draw_circle_v(point, 0.25, Color::BLUE);
+        }
     }
 }

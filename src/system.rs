@@ -1,4 +1,4 @@
-use crate::pendulum::{Pendulum, phase_diagram::PhaseDiagram};
+use crate::pendulum::{Pendulum, PhaseDiagram};
 use raylib::{
     camera::Camera2D,
     consts::KeyboardKey,
