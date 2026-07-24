@@ -1,7 +1,8 @@
+mod grid;
 mod pendulum;
 mod system;
-use raylib::prelude::*;
 
+use raylib::prelude::*;
 use system::{PendulumSystem, PhaseDiagramSystem};
 
 const WIDTH: i32 = 800;

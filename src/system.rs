@@ -1,10 +1,8 @@
-use crate::pendulum::{Pendulum, PhaseDiagram};
-use raylib::{
-    camera::Camera2D,
-    consts::KeyboardKey,
-    drawing::{RaylibDraw, RaylibMode2DExt},
-    math::Vector2,
+use crate::{
+    grid::Grid,
+    pendulum::{Pendulum, PhaseDiagram},
 };
+use raylib::{consts::KeyboardKey, drawing::RaylibDraw, math::Vector2};
 
 pub struct PendulumSystem {
     initial_radius: f32,
@@ -12,7 +10,7 @@ pub struct PendulumSystem {
     initial_angular_velocity: f32,
     initial_damping: f32,
     pendulum: Pendulum,
-    camera: Camera2D,
+    grid: Grid,
 }
 
 impl PendulumSystem {
@@ -26,12 +24,8 @@ impl PendulumSystem {
             initial_angular_velocity,
             initial_damping,
         );
-        let camera = Camera2D {
-            offset: Vector2::new(width, height) * 0.5,
-            target: Vector2::zero(),
-            rotation: 0.0,
-            zoom: 10.0,
-        };
+        let center = Vector2::new(width, height) * 0.5;
+        let grid = Grid::new(width, height, center);
 
         Self {
             initial_radius,
@@ -39,7 +33,7 @@ impl PendulumSystem {
             initial_angular_velocity,
             initial_damping,
             pendulum,
-            camera,
+            grid,
         }
     }
 
@@ -68,30 +62,26 @@ impl PendulumSystem {
     }
 
     pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
-        d.draw_mode2D(self.camera, |mut mode2d| {
-            self.pendulum.draw(&mut mode2d);
+        self.grid.draw(d, |d| {
+            self.pendulum.draw(d);
         });
     }
 }
 
 pub struct PhaseDiagramSystem {
     phase_diagram: PhaseDiagram,
-    camera: Camera2D,
+    grid: Grid,
 }
 
 impl PhaseDiagramSystem {
     pub fn new(width: f32, height: f32) -> Self {
         let phase_diagram = PhaseDiagram::new();
-        let camera = Camera2D {
-            offset: Vector2::new(width, height) * Vector2::new(0.1, 0.9),
-            target: Vector2::zero(),
-            rotation: 0.0,
-            zoom: 10.0,
-        };
+        let center = Vector2::new(width, height) * Vector2::new(0.1, 0.9);
+        let grid = Grid::new(width * 0.2, height * 0.2, center);
 
         Self {
             phase_diagram,
-            camera,
+            grid,
         }
     }
 
@@ -103,8 +93,8 @@ impl PhaseDiagramSystem {
     }
 
     pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
-        d.draw_mode2D(self.camera, |mut mode2d| {
-            self.phase_diagram.draw(&mut mode2d);
-        });
+        self.grid.draw(d, |d| {
+            self.phase_diagram.draw(d);
+        })
     }
 }
