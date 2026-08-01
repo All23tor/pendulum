@@ -1,3 +1,5 @@
+use core::f32;
+
 use crate::{
     grid::Grid,
     pendulum::{Pendulum, PhaseDiagram},
@@ -25,7 +27,15 @@ impl PendulumSystem {
             initial_damping,
         );
         let center = Vector2::new(width, height) * 0.5;
-        let grid = Grid::new(width, height, center);
+        let x_separation = initial_radius;
+        let y_separation = initial_radius;
+        let grid = Grid {
+            width,
+            height,
+            center,
+            x_separation,
+            y_separation,
+        };
 
         Self {
             initial_radius,
@@ -77,7 +87,16 @@ impl PhaseDiagramSystem {
     pub fn new(width: f32, height: f32) -> Self {
         let phase_diagram = PhaseDiagram::new();
         let center = Vector2::new(width, height) * Vector2::new(0.1, 0.9);
-        let grid = Grid::new(width * 0.2, height * 0.2, center);
+        let x_separation = f32::consts::PI;
+        let y_separation = 3.0;
+
+        let grid = Grid {
+            width: width * 0.2,
+            height: height * 0.2,
+            center,
+            x_separation,
+            y_separation,
+        };
 
         Self {
             phase_diagram,

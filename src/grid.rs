@@ -6,23 +6,17 @@ use raylib::{
 };
 
 pub struct Grid {
-    center: Vector2,
-    width: f32,
-    height: f32,
+    pub center: Vector2,
+    pub width: f32,
+    pub height: f32,
+    pub x_separation: f32,
+    pub y_separation: f32,
 }
 
 impl Grid {
-    pub fn new(width: f32, height: f32, center: Vector2) -> Grid {
-        Grid {
-            center,
-            width,
-            height,
-        }
-    }
-
     pub fn draw<D: RaylibDraw>(&self, d: &mut D, func: impl FnOnce(&mut D)) {
-        let x_len = 100;
-        let y_len = 100;
+        use std::iter::successors;
+
         let (x, y, width, height) = (
             (self.center.x - self.width / 2.0) as i32,
             (self.center.y - self.height / 2.0) as i32,
@@ -37,16 +31,35 @@ impl Grid {
             zoom: 10.0,
         };
 
+        let x_begin = -self.width / 2.0;
+        let x_end = self.width / 2.0;
+        let neg_x = successors(Some(0.0), |x| {
+            Some(x - self.x_separation).filter(|&x| x > x_begin)
+        });
+        let pos_x = successors(Some(0.0), |x| {
+            Some(x + self.x_separation).filter(|&x| x < x_end)
+        });
+
+        let y_begin = -self.width / 2.0;
+        let y_end = self.width / 2.0;
+        let neg_y = successors(Some(0.0), |y| {
+            Some(y - self.y_separation).filter(|&y| y > y_begin)
+        });
+        let pos_y = successors(Some(0.0), |y| {
+            Some(y + self.y_separation).filter(|&y| y < y_end)
+        });
+
         d.draw_scissor_mode(x, y, width, height, |mut d| {
+            d.clear_background(Color::WHITE);
             d.draw_mode2D(camera, |mut d| {
-                for sx in (1..x_len).map(|x| (x as f32 / x_len as f32) - 0.5) {
-                    let p0 = Vector2::new(sx * self.width, -self.height / 2.0);
-                    let p1 = Vector2::new(sx * self.width, self.height / 2.0);
+                for x in neg_x.chain(pos_x) {
+                    let p0 = Vector2::new(x, y_begin);
+                    let p1 = Vector2::new(x, y_end);
                     d.draw_line_v(p0, p1, Color::GRAY);
                 }
-                for sy in (1..y_len).map(|y| (y as f32 / y_len as f32) - 0.5) {
-                    let p0 = Vector2::new(-self.width / 2.0, sy * self.height);
-                    let p1 = Vector2::new(self.width / 2.0, sy * self.height);
+                for y in neg_y.chain(pos_y) {
+                    let p0 = Vector2::new(x_begin, y);
+                    let p1 = Vector2::new(x_end, y);
                     d.draw_line_v(p0, p1, Color::GRAY);
                 }
 
