@@ -20,12 +20,12 @@ impl PendulumSystem {
         let initial_angle = 0.0;
         let initial_angular_velocity = 0.0;
         let initial_damping = 0.0;
-        let pendulum = Pendulum::new(
-            initial_radius,
-            initial_angle,
-            initial_angular_velocity,
-            initial_damping,
-        );
+        let pendulum = Pendulum {
+            radius: initial_radius,
+            angle: initial_angle,
+            angular_velocity: initial_angular_velocity,
+            damping: initial_damping,
+        };
         let center = Vector2::new(width, height) * 0.5;
         let x_separation = initial_radius;
         let y_separation = initial_radius;
@@ -48,7 +48,7 @@ impl PendulumSystem {
     }
 
     pub fn update(&mut self, dt: f32, key: Option<KeyboardKey>) {
-        self.pendulum.update(dt);
+        self.pendulum.update_rk4(dt);
 
         if let Some(key) = key {
             match key {
@@ -59,12 +59,12 @@ impl PendulumSystem {
                 KeyboardKey::KEY_Q => self.initial_damping -= 0.1,
                 KeyboardKey::KEY_E => self.initial_damping += 0.1,
                 KeyboardKey::KEY_R => {
-                    self.pendulum = Pendulum::new(
-                        self.initial_radius,
-                        self.initial_angle,
-                        self.initial_angular_velocity,
-                        self.initial_damping,
-                    )
+                    self.pendulum = Pendulum {
+                        radius: self.initial_radius,
+                        angle: self.initial_angle,
+                        angular_velocity: self.initial_angular_velocity,
+                        damping: self.initial_damping,
+                    }
                 }
                 _ => {}
             };
