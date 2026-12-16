@@ -8,6 +8,7 @@ use raylib::{RaylibHandle, color::Color, consts::KeyboardKey, drawing::RaylibDra
 pub struct ComparisonSystem {
     left: [DoublePendulum; 5],
     right: [DoublePendulum; 5],
+    initial_energies: [f32; 5],
     clock: Clock,
     paused: bool,
     zoom: f32,
@@ -29,6 +30,7 @@ impl ComparisonSystem {
         Self {
             left,
             right: left,
+            initial_energies: left.map(|pendulum| pendulum.energy()),
             clock: Clock::default(),
             paused: false,
             zoom: 1.0,
@@ -87,18 +89,31 @@ impl ComparisonSystem {
         }
 
         d.draw_line(panel_width, 0, panel_width, height, Color::DARKGRAY);
-        for (index, title) in ["Runge Kutta (RK4)", "Euler-Cromer"]
-            .into_iter()
-            .enumerate()
+        for (index, (title, pendulums)) in [
+            ("Runge Kutta (RK4)", &self.left),
+            ("Euler-Cromer", &self.right),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let x = index as i32 * panel_width + 18;
-            d.draw_rectangle(x, 18, 335, 78, Color::RAYWHITE.alpha(0.9));
-            d.draw_rectangle_lines(x, 18, 335, 78, Color::GRAY);
+            d.draw_rectangle(x, 18, 335, 104, Color::RAYWHITE.alpha(0.9));
+            d.draw_rectangle_lines(x, 18, 335, 104, Color::GRAY);
             d.draw_text(title, x + 14, 32, 20, Color::BLACK);
             d.draw_text(
                 &format!("Time: {:.2}s   FPS: {fps}", self.clock.time()),
                 x + 14,
                 60,
+                18,
+                Color::DARKGRAY,
+            );
+            d.draw_text(
+                &format!(
+                    "Average energy change: {:+.2}",
+                    self.average_energy_change(pendulums)
+                ),
+                x + 14,
+                86,
                 18,
                 Color::DARKGRAY,
             );
@@ -114,6 +129,15 @@ impl ComparisonSystem {
             d.draw_text("PAUSED", width - 120, 132, 24, Color::MAROON);
         }
     }
+
+    fn average_energy_change(&self, pendulums: &[DoublePendulum; 5]) -> f32 {
+        pendulums
+            .iter()
+            .zip(self.initial_energies)
+            .map(|(pendulum, initial_energy)| (pendulum.energy() - initial_energy).abs())
+            .sum::<f32>()
+            / pendulums.len() as f32
+    }
 }
 
 #[cfg(test)]
@@ -124,6 +148,8 @@ mod tests {
     fn comparison_starts_with_matching_initial_conditions() {
         let system = ComparisonSystem::new();
         assert_eq!(system.left, system.right);
+        assert_eq!(system.average_energy_change(&system.left), 0.0);
+        assert_eq!(system.average_energy_change(&system.right), 0.0);
         for (index, pendulum) in system.left.iter().enumerate() {
             assert_eq!(pendulum.angle1, 1.0 + index as f32 * 0.01);
             assert_eq!(pendulum.angle2, 1.7);
@@ -162,5 +188,36 @@ mod tests {
         system.paused = false;
         system.update(0.003);
         assert_eq!(system.clock.time(), FIXED_STEP);
+    }
+
+    #[test]
+    fn energy_changes_do_not_cancel_and_use_individual_baselines() {
+        let mut system = ComparisonSystem::new();
+        for (index, initial_energy) in system.initial_energies.iter_mut().enumerate() {
+            *initial_energy += if index % 2 == 0 { 1.0 } else { -1.0 };
+        }
+        assert!((system.average_energy_change(&system.left) - 1.0).abs() < 1e-5);
+        assert!((system.average_energy_change(&system.right) - 1.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn energy_baselines_remain_fixed_as_both_panels_advance() {
+        let mut system = ComparisonSystem::new();
+        let initial_energies = system.initial_energies;
+        for _ in 0..100 {
+            system.update(0.01);
+        }
+        assert_eq!(system.initial_energies, initial_energies);
+        for pendulums in [&system.left, &system.right] {
+            let expected = (0..5)
+                .map(|index| (pendulums[index].energy() - initial_energies[index]).abs())
+                .sum::<f32>()
+                / 5.0;
+            assert_eq!(system.average_energy_change(pendulums), expected);
+        }
+        assert!(
+            system.average_energy_change(&system.right)
+                > system.average_energy_change(&system.left)
+        );
     }
 }

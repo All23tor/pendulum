@@ -16,6 +16,22 @@ pub struct DoublePendulum {
 }
 
 impl DoublePendulum {
+    pub fn energy(&self) -> f32 {
+        let potential = -(self.mass1 + self.mass2) * GRAVITY * self.length1 * self.angle1.cos()
+            - self.mass2 * GRAVITY * self.length2 * self.angle2.cos();
+        let kinetic =
+            0.5 * (self.mass1 + self.mass2) * self.length1.powi(2) * self.angular_velocity1.powi(2)
+                + 0.5 * self.mass2 * self.length2.powi(2) * self.angular_velocity2.powi(2)
+                + self.mass2
+                    * self.length1
+                    * self.length2
+                    * self.angular_velocity1
+                    * self.angular_velocity2
+                    * (self.angle1 - self.angle2).cos();
+
+        potential + kinetic
+    }
+
     pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
         let origin = Vector2::zero();
         let upper = Vector2::new(self.angle1.sin(), self.angle1.cos()) * self.length1;
@@ -259,5 +275,63 @@ mod tests {
         let coarse = error(integrate(0.04, 20));
         let fine = error(integrate(0.02, 40));
         assert!(fine < coarse / 8.0, "coarse={coarse}, fine={fine}");
+    }
+
+    #[test]
+    fn energy_at_rest_is_gravitational_potential() {
+        for angle in [0.0, 1.0] {
+            let pendulum = DoublePendulum {
+                angle1: angle,
+                angle2: angle,
+                ..default_pendulum()
+            };
+            let expected = -GRAVITY
+                * ((pendulum.mass1 + pendulum.mass2) * pendulum.length1
+                    + pendulum.mass2 * pendulum.length2)
+                * angle.cos();
+            assert!((pendulum.energy() - expected).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn energy_matches_cartesian_bob_velocities() {
+        for angular_velocity2 in [-3.0, 3.0] {
+            let pendulum = DoublePendulum {
+                mass1: 2.0,
+                mass2: 0.75,
+                length1: 1.5,
+                length2: 0.8,
+                angle1: 0.3,
+                angle2: -0.4,
+                angular_velocity1: 2.0,
+                angular_velocity2,
+            };
+            let velocity1 = Vector2::new(pendulum.angle1.cos(), -pendulum.angle1.sin())
+                * pendulum.length1
+                * pendulum.angular_velocity1;
+            let velocity2 = velocity1
+                + Vector2::new(pendulum.angle2.cos(), -pendulum.angle2.sin())
+                    * pendulum.length2
+                    * pendulum.angular_velocity2;
+            let kinetic = 0.5 * pendulum.mass1 * (velocity1.x.powi(2) + velocity1.y.powi(2))
+                + 0.5 * pendulum.mass2 * (velocity2.x.powi(2) + velocity2.y.powi(2));
+            let potential = -(pendulum.mass1 + pendulum.mass2)
+                * GRAVITY
+                * pendulum.length1
+                * pendulum.angle1.cos()
+                - pendulum.mass2 * GRAVITY * pendulum.length2 * pendulum.angle2.cos();
+            assert!((pendulum.energy() - potential - kinetic).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn rk4_keeps_energy_stable_over_ten_seconds() {
+        let mut pendulum = default_pendulum();
+        let initial_energy = pendulum.energy();
+        for _ in 0..2000 {
+            pendulum.update_rk4(0.005);
+            let drift = (pendulum.energy() - initial_energy).abs();
+            assert!(drift < 0.002, "energy drift={drift}");
+        }
     }
 }

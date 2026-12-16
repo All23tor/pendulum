@@ -6,6 +6,14 @@ and Euler-Cromer. Each comparison grid shows five pendulums with slightly differ
 Both panels advance with the same fixed timestep of 0.005 seconds. Long frame
 stalls are capped at 0.25 seconds of simulation catch-up.
 
+Each comparison panel reports the mean absolute energy change from each
+pendulum's own initial energy: `mean(abs(E(t) - E(0)))`. This is neither a
+percentage nor the difference between the panels. Energy includes both bobs'
+kinetic energy, their velocity coupling, and gravitational potential energy.
+The potential-energy zero follows the reference model, so total energy can be
+negative. Positive masses and lengths are assumed; the double pendulums have no
+damping.
+
 ## Run
 
 ```sh
