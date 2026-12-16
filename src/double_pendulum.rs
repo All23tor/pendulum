@@ -14,6 +14,57 @@ pub struct DoublePendulum {
 }
 
 impl DoublePendulum {
+    pub fn update_euler(&mut self, dt: f32) {
+        let [acceleration1, acceleration2] = self.angular_accelerations();
+
+        self.angle1 += self.angular_velocity1 * dt;
+        self.angle2 += self.angular_velocity2 * dt;
+        self.angular_velocity1 += acceleration1 * dt;
+        self.angular_velocity2 += acceleration2 * dt;
+    }
+
+    pub fn update_euler_cromer(&mut self, dt: f32) {
+        let [acceleration1, acceleration2] = self.angular_accelerations();
+
+        self.angular_velocity1 += acceleration1 * dt;
+        self.angular_velocity2 += acceleration2 * dt;
+        self.angle1 += self.angular_velocity1 * dt;
+        self.angle2 += self.angular_velocity2 * dt;
+    }
+
+    pub fn update_rk4(&mut self, dt: f32) {
+        let state = [
+            self.angle1,
+            self.angular_velocity1,
+            self.angle2,
+            self.angular_velocity2,
+        ];
+        let derivative = |state: [f32; 4]| {
+            let pendulum = Self {
+                angle1: state[0],
+                angular_velocity1: state[1],
+                angle2: state[2],
+                angular_velocity2: state[3],
+                ..*self
+            };
+            let [acceleration1, acceleration2] = pendulum.angular_accelerations();
+            [state[1], acceleration1, state[3], acceleration2]
+        };
+
+        let k1 = derivative(state);
+        let k2 = derivative(std::array::from_fn(|i| state[i] + dt * 0.5 * k1[i]));
+        let k3 = derivative(std::array::from_fn(|i| state[i] + dt * 0.5 * k2[i]));
+        let k4 = derivative(std::array::from_fn(|i| state[i] + dt * k3[i]));
+        let next: [f32; 4] = std::array::from_fn(|i| {
+            state[i] + dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
+        });
+
+        self.angle1 = next[0];
+        self.angular_velocity1 = next[1];
+        self.angle2 = next[2];
+        self.angular_velocity2 = next[3];
+    }
+
     pub fn angular_accelerations(&self) -> [f32; 2] {
         let delta = self.angle2 - self.angle1;
         let mass = self.mass1 + self.mass2;
@@ -94,5 +145,103 @@ mod tests {
         let expected2 = -(pendulum.length1 * 4.0 + GRAVITY) / pendulum.length2;
         assert!((acceleration1 - expected1).abs() < 1e-5);
         assert!((acceleration2 - expected2).abs() < 1e-5);
+    }
+
+    #[test]
+    fn all_methods_preserve_equilibrium_and_zero_timestep() {
+        let methods = [
+            DoublePendulum::update_euler,
+            DoublePendulum::update_euler_cromer,
+            DoublePendulum::update_rk4,
+        ];
+        for update in methods {
+            let original = default_pendulum();
+            let mut pendulum = original;
+            update(&mut pendulum, 0.0);
+            assert_eq!(pendulum, original);
+
+            pendulum.angle1 = 0.0;
+            pendulum.angle2 = 0.0;
+            let equilibrium = pendulum;
+            for _ in 0..100 {
+                update(&mut pendulum, 0.005);
+            }
+            assert_eq!(pendulum, equilibrium);
+        }
+    }
+
+    #[test]
+    fn euler_uses_original_velocities() {
+        let original = DoublePendulum {
+            angular_velocity1: 0.4,
+            angular_velocity2: -0.7,
+            ..default_pendulum()
+        };
+        let [acceleration1, acceleration2] = original.angular_accelerations();
+        let mut pendulum = original;
+        let dt = 0.02;
+        pendulum.update_euler(dt);
+        assert_eq!(
+            pendulum.angle1,
+            original.angle1 + original.angular_velocity1 * dt
+        );
+        assert_eq!(
+            pendulum.angle2,
+            original.angle2 + original.angular_velocity2 * dt
+        );
+        assert_eq!(
+            pendulum.angular_velocity1,
+            original.angular_velocity1 + acceleration1 * dt
+        );
+        assert_eq!(
+            pendulum.angular_velocity2,
+            original.angular_velocity2 + acceleration2 * dt
+        );
+    }
+
+    #[test]
+    fn euler_cromer_uses_updated_velocities() {
+        let original = default_pendulum();
+        let [acceleration1, acceleration2] = original.angular_accelerations();
+        let mut pendulum = original;
+        let dt = 0.02;
+        pendulum.update_euler_cromer(dt);
+        assert_eq!(
+            pendulum.angular_velocity1,
+            original.angular_velocity1 + acceleration1 * dt
+        );
+        assert_eq!(
+            pendulum.angular_velocity2,
+            original.angular_velocity2 + acceleration2 * dt
+        );
+        assert_eq!(
+            pendulum.angle1,
+            original.angle1 + pendulum.angular_velocity1 * dt
+        );
+        assert_eq!(
+            pendulum.angle2,
+            original.angle2 + pendulum.angular_velocity2 * dt
+        );
+    }
+
+    #[test]
+    fn rk4_converges_when_timestep_is_halved() {
+        let integrate = |dt, steps| {
+            let mut pendulum = default_pendulum();
+            for _ in 0..steps {
+                pendulum.update_rk4(dt);
+            }
+            pendulum
+        };
+        let reference = integrate(0.0025, 320);
+        let error = |pendulum: DoublePendulum| {
+            (pendulum.angle1 - reference.angle1).abs()
+                + (pendulum.angular_velocity1 - reference.angular_velocity1).abs()
+                + (pendulum.angle2 - reference.angle2).abs()
+                + (pendulum.angular_velocity2 - reference.angular_velocity2).abs()
+        };
+        let coarse = error(integrate(0.04, 20));
+        let fine = error(integrate(0.02, 40));
+        assert!(fine < coarse / 8.0, "coarse={coarse}, fine={fine}");
     }
 }
