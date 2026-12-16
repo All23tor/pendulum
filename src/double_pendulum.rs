@@ -1,3 +1,5 @@
+use raylib::{color::Color, drawing::RaylibDraw, math::Vector2};
+
 const GRAVITY: f32 = 9.81;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,6 +16,20 @@ pub struct DoublePendulum {
 }
 
 impl DoublePendulum {
+    pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
+        let origin = Vector2::zero();
+        let upper = Vector2::new(self.angle1.sin(), self.angle1.cos()) * self.length1;
+        let lower = upper + Vector2::new(self.angle2.sin(), self.angle2.cos()) * self.length2;
+
+        d.draw_line_ex(origin, upper, 0.025, Color::DARKGRAY);
+        d.draw_line_ex(upper, lower, 0.025, Color::DARKGRAY);
+        d.draw_circle_v(origin, 0.03, Color::BLACK);
+        d.draw_circle_v(upper, 0.11, Color::SKYBLUE);
+        d.draw_circle_v(lower, 0.09, Color::ORANGE);
+        d.draw_circle_lines_v(upper, 0.11, Color::BLACK);
+        d.draw_circle_lines_v(lower, 0.09, Color::BLACK);
+    }
+
     pub fn update_euler(&mut self, dt: f32) {
         let [acceleration1, acceleration2] = self.angular_accelerations();
 

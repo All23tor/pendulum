@@ -1,0 +1,42 @@
+# Pendulum
+
+A Rust/raylib pendulum simulation. The original single pendulum and phase diagram
+are shown at startup. Press Tab to switch to a double-pendulum comparison of RK4
+and Euler-Cromer. Each comparison grid shows five pendulums with slightly different initial angles.
+Both panels advance with the same fixed timestep of 0.005 seconds. Long frame
+stalls are capped at 0.25 seconds of simulation catch-up.
+
+## Run
+
+```sh
+cargo run --release --locked
+```
+
+Raylib builds through Cargo and requires a C/C++ toolchain, CMake, libclang,
+and the platform's graphics development libraries. Running requires an OpenGL
+display.
+
+## Controls
+
+- Tab: switch between the original pendulum and the comparison. Inactive simulations retain their state and do not advance.
+- W/S: increase/decrease the single pendulum's initial angle.
+- D/A: increase/decrease its initial angular velocity.
+- E/Q: increase/decrease its initial damping.
+- R: apply those initial conditions and clear the phase diagram.
+- Space: pause or resume the comparison.
+- Hold `+`/`=` or keypad `+`: zoom in.
+- Hold `-` or keypad `-`: zoom out.
+- Escape: close the window.
+
+The window is resizable; the comparison grids follow the window dimensions.
+Comparison zoom remains available while paused. The original single-pendulum
+model and systems remain unchanged. New comparison and timing code lives in
+`src/comparison.rs` and `src/clock.rs`.
+
+## Verification
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked
+cargo test --locked
+```
