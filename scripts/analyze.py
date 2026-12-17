@@ -17,6 +17,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import ellipj, ellipk
@@ -502,6 +504,16 @@ def make_figures(root, config, data, metrics, benchmarks, horizons):
                 ax.set_xscale("log")
             elif name in {"angular_error", "energy_absolute", "energy_normalized"}:
                 ax.set_yscale("symlog", linthresh=1e-14)
+            if name in {"convergence", "cost_per_step"}:
+                steps = config["steps"][model]
+                ax.set_xticks(steps, [f"{step:g}" for step in steps])
+                ax.xaxis.set_minor_formatter(NullFormatter())
+                ax.tick_params(axis="x", labelsize=8)
+            elif name == "cost_vs_accuracy":
+                ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5), numticks=6))
+                ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _position: f"{value:g}"))
+                ax.xaxis.set_minor_formatter(NullFormatter())
+                ax.tick_params(axis="x", labelsize=7, labelrotation=30)
             ax.set_xlabel("Step h [s]" if name in {"convergence", "cost_per_step"} else f"{config['benchmark']['duration_s']:g}s integration time [us]" if name == "cost_vs_accuracy" else "Time [s]")
             ax.set_ylabel(ylabel)
             ax.grid(alpha=0.25)
@@ -515,20 +527,33 @@ def make_figures(root, config, data, metrics, benchmarks, horizons):
     doubles = [s for s in scenarios if s["model"] == "double"]
     if doubles:
         fig, axes = plt.subplots(1, len(doubles), figsize=(13, 4), squeeze=False)
+        styles = {
+            "observado": ("C0", "o", "Observed"),
+            "no_observado_en_intervalo": ("0.5", "x", "Not observed"),
+            "referencia_no_confiable": ("C1", "^", "Ref. limit"),
+            "ejecucion_fallida": ("C3", "v", "Run failed"),
+        }
+        handles = [Line2D([], [], color=color, marker=marker, linestyle="none",
+                          markerfacecolor=color if status == "observado" else "none", label=label)
+                   for status, (color, marker, label) in styles.items()]
         for ax, scenario in zip(axes.flat, doubles):
             rows = [r for r in horizons if r["scenario"] == scenario["id"]]
             for i, row in enumerate(rows):
                 observed = row["status"] == "observado"
                 value = row["horizon_s"] if observed else row["observed_until_s"]
                 if value is not None:
-                    ax.plot(i, value, "o" if observed else "x", color="C0" if observed else "0.5")
-                ax.annotate(row["status"], (i, value if value is not None else 0), rotation=90, fontsize=5, xytext=(2, 3), textcoords="offset points")
+                    color, marker, _label = styles[row["status"]]
+                    ax.plot(i, value, marker=marker, color=color, linestyle="none",
+                            markerfacecolor=color if observed else "none")
             ax.set_xticks(range(len(rows)), [f"{r['method']}\nh={float(r['step_s']):g}" for r in rows], rotation=90, fontsize=6)
             ax.set_title(scenario["id"])
             ax.set_ylabel("Horizon / observed limit [s]")
             ax.set_xlabel("Method and step [s]")
+            ax.margins(x=0.05, y=0.25)
+            ax.legend(handles=handles, loc="upper right", ncol=2, fontsize=6,
+                      handletextpad=0.3, columnspacing=0.8)
             ax.grid(alpha=0.25)
-        save_figure(fig, root, "horizons", "Circles: confirmed horizon. Crosses: observation limit ONLY, not a horizon. Status labels distinguish reference and execution limits.")
+        save_figure(fig, root, "horizons", "Filled circles: confirmed horizon. All other markers: observation limit ONLY, not a horizon; legend distinguishes unobserved, reference-limited and failed runs.")
 
 
 def main():

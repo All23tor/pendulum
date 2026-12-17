@@ -113,9 +113,10 @@ def manifest(config_path):
 
 
 def run_command(command, log):
+    heading = "COMMAND: " + " ".join(str(x) for x in command) + "\n"
+    log.write_text(heading + "STATUS: running\n", encoding="utf-8")
     result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True, check=False)
-    log.write_text("COMMAND: " + " ".join(str(x) for x in command) + "\n\nSTDOUT:\n"
-                   + result.stdout + "\nSTDERR:\n" + result.stderr
+    log.write_text(heading + "\nSTDOUT:\n" + result.stdout + "\nSTDERR:\n" + result.stderr
                    + f"\nEXIT: {result.returncode}\n", encoding="utf-8")
     return result.returncode
 
