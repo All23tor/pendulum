@@ -1,22 +1,20 @@
 use core::f32;
 
-use crate::{
-    grid::Grid,
-    pendulum::{Pendulum, PhaseDiagram},
-};
+use crate::grid::Grid;
+use pendulum::pendulum::{Pendulum, PhaseDiagram};
 use raylib::{consts::KeyboardKey, drawing::RaylibDraw, math::Vector2};
 
 pub struct PendulumSystem {
-    initial_radius: f32,
-    initial_angle: f32,
-    initial_angular_velocity: f32,
-    initial_damping: f32,
+    initial_radius: f64,
+    initial_angle: f64,
+    initial_angular_velocity: f64,
+    initial_damping: f64,
     pendulum: Pendulum,
     grid: Grid,
 }
 
 impl PendulumSystem {
-    pub fn new(initial_radius: f32, width: f32, height: f32) -> Self {
+    pub fn new(initial_radius: f64, width: f32, height: f32) -> Self {
         let initial_angle = 0.0;
         let initial_angular_velocity = 0.0;
         let initial_damping = 0.0;
@@ -27,8 +25,8 @@ impl PendulumSystem {
             damping: initial_damping,
         };
         let center = Vector2::new(width, height) * 0.5;
-        let x_separation = initial_radius;
-        let y_separation = initial_radius;
+        let x_separation = initial_radius as f32;
+        let y_separation = initial_radius as f32;
         let grid = Grid {
             width,
             height,
@@ -48,7 +46,7 @@ impl PendulumSystem {
     }
 
     pub fn update(&mut self, dt: f32, key: Option<KeyboardKey>) {
-        self.pendulum.update_rk4(dt);
+        self.pendulum.update_rk4(f64::from(dt));
 
         if let Some(key) = key {
             match key {

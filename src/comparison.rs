@@ -1,14 +1,14 @@
 use crate::{
     clock::{Clock, FIXED_STEP},
-    double_pendulum::DoublePendulum,
     grid::Grid,
 };
+use pendulum::double_pendulum::DoublePendulum;
 use raylib::{RaylibHandle, color::Color, consts::KeyboardKey, drawing::RaylibDraw, math::Vector2};
 
 pub struct ComparisonSystem {
     left: [DoublePendulum; 5],
     right: [DoublePendulum; 5],
-    initial_energies: [f32; 5],
+    initial_energies: [f64; 5],
     clock: Clock,
     paused: bool,
     zoom: f32,
@@ -21,7 +21,7 @@ impl ComparisonSystem {
             length1: 1.0,
             mass2: 0.65,
             length2: 0.3,
-            angle1: 1.0 + index as f32 * 0.01,
+            angle1: 1.0 + index as f64 * 0.01,
             angular_velocity1: 0.0,
             angle2: 1.7,
             angular_velocity2: 0.0,
@@ -56,10 +56,10 @@ impl ComparisonSystem {
 
         for _ in 0..self.clock.advance(f64::from(dt)) {
             for pendulum in &mut self.left {
-                pendulum.update_rk4(FIXED_STEP as f32);
+                pendulum.update_rk4(FIXED_STEP);
             }
             for pendulum in &mut self.right {
-                pendulum.update_euler_cromer(FIXED_STEP as f32);
+                pendulum.update_euler_cromer(FIXED_STEP);
             }
         }
     }
@@ -130,13 +130,13 @@ impl ComparisonSystem {
         }
     }
 
-    fn average_energy_change(&self, pendulums: &[DoublePendulum; 5]) -> f32 {
+    fn average_energy_change(&self, pendulums: &[DoublePendulum; 5]) -> f64 {
         pendulums
             .iter()
             .zip(self.initial_energies)
             .map(|(pendulum, initial_energy)| (pendulum.energy() - initial_energy).abs())
-            .sum::<f32>()
-            / pendulums.len() as f32
+            .sum::<f64>()
+            / pendulums.len() as f64
     }
 }
 
@@ -151,7 +151,7 @@ mod tests {
         assert_eq!(system.average_energy_change(&system.left), 0.0);
         assert_eq!(system.average_energy_change(&system.right), 0.0);
         for (index, pendulum) in system.left.iter().enumerate() {
-            assert_eq!(pendulum.angle1, 1.0 + index as f32 * 0.01);
+            assert_eq!(pendulum.angle1, 1.0 + index as f64 * 0.01);
             assert_eq!(pendulum.angle2, 1.7);
         }
     }
@@ -211,7 +211,7 @@ mod tests {
         for pendulums in [&system.left, &system.right] {
             let expected = (0..5)
                 .map(|index| (pendulums[index].energy() - initial_energies[index]).abs())
-                .sum::<f32>()
+                .sum::<f64>()
                 / 5.0;
             assert_eq!(system.average_energy_change(pendulums), expected);
         }

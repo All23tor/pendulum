@@ -1,8 +1,6 @@
 mod clock;
 mod comparison;
-mod double_pendulum;
 mod grid;
-mod pendulum;
 mod system;
 
 use comparison::ComparisonSystem;

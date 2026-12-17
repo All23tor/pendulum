@@ -1,19 +1,28 @@
+#[cfg(feature = "gui")]
 use raylib::color::Color;
+#[cfg(feature = "gui")]
 use raylib::drawing::RaylibDraw;
+#[cfg(feature = "gui")]
 use raylib::math::Vector2;
-use std::f32::consts::PI;
 
-const GRAVITY: f32 = 9.8;
+use crate::GRAVITY;
 
+#[derive(Clone, Copy, Debug)]
 pub struct Pendulum {
-    pub radius: f32,
-    pub angle: f32,
-    pub angular_velocity: f32,
-    pub damping: f32,
+    pub radius: f64,
+    pub angle: f64,
+    pub angular_velocity: f64,
+    pub damping: f64,
 }
 
 impl Pendulum {
-    pub fn update_euler(&mut self, dt: f32) {
+    /// Mechanical energy in joules, with zero potential at the downward equilibrium.
+    pub fn energy(&self, mass: f64) -> f64 {
+        0.5 * mass * self.radius.powi(2) * self.angular_velocity.powi(2)
+            + mass * GRAVITY * self.radius * (1.0 - self.angle.cos())
+    }
+
+    pub fn update_euler(&mut self, dt: f64) {
         let angular_acceleration =
             -GRAVITY / self.radius * self.angle.sin() - self.damping * self.angular_velocity;
 
@@ -21,7 +30,7 @@ impl Pendulum {
         self.angular_velocity += angular_acceleration * dt;
     }
 
-    pub fn update_euler_cromer(&mut self, dt: f32) {
+    pub fn update_euler_cromer(&mut self, dt: f64) {
         let angular_acceleration =
             -GRAVITY / self.radius * self.angle.sin() - self.damping * self.angular_velocity;
 
@@ -29,8 +38,20 @@ impl Pendulum {
         self.angle += self.angular_velocity * dt;
     }
 
-    pub fn update_rk4(&mut self, dt: f32) {
-        let acceleration = |angle: f32, angular_velocity: f32| {
+    /// Velocity-Verlet for the undamped pendulum.
+    ///
+    /// # Panics
+    /// Panics if damping is nonzero.
+    pub fn update_verlet(&mut self, dt: f64) {
+        assert!(self.damping == 0.0, "Verlet requires zero damping");
+        let half_velocity =
+            self.angular_velocity - 0.5 * dt * GRAVITY / self.radius * self.angle.sin();
+        self.angle += dt * half_velocity;
+        self.angular_velocity = half_velocity - 0.5 * dt * GRAVITY / self.radius * self.angle.sin();
+    }
+
+    pub fn update_rk4(&mut self, dt: f64) {
+        let acceleration = |angle: f64, angular_velocity: f64| {
             -GRAVITY / self.radius * angle.sin() - self.damping * angular_velocity
         };
 
@@ -60,25 +81,31 @@ impl Pendulum {
             dt / 6.0 * (k1_velocity + 2.0 * k2_velocity + 2.0 * k3_velocity + k4_velocity);
     }
 
+    #[cfg(feature = "gui")]
     pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
         let origin = Vector2::zero();
-        let position = Vector2::new(1.0, 0.0).rotate(PI / 2.0 - self.angle) * self.radius;
+        let position = Vector2::new(
+            (self.radius * self.angle.sin()) as f32,
+            (self.radius * self.angle.cos()) as f32,
+        );
         d.draw_line_v(origin, position, Color::BLACK);
         d.draw_circle_v(position, 0.5, Color::BLACK);
     }
 }
 
+#[cfg(feature = "gui")]
 pub struct PhaseDiagram {
     points: Vec<Vector2>,
 }
 
+#[cfg(feature = "gui")]
 impl PhaseDiagram {
     pub fn new() -> Self {
         Self { points: Vec::new() }
     }
 
     pub fn update(&mut self, pendulum: &Pendulum) {
-        let point = Vector2::new(pendulum.angle, -pendulum.angular_velocity);
+        let point = Vector2::new(pendulum.angle as f32, -pendulum.angular_velocity as f32);
         self.points.push(point);
     }
 

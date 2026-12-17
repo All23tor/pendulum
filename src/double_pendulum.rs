@@ -1,22 +1,24 @@
+#[cfg(feature = "gui")]
 use raylib::{color::Color, drawing::RaylibDraw, math::Vector2};
 
-const GRAVITY: f32 = 9.81;
+use crate::GRAVITY;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoublePendulum {
-    pub mass1: f32,
-    pub length1: f32,
-    pub mass2: f32,
-    pub length2: f32,
+    pub mass1: f64,
+    pub length1: f64,
+    pub mass2: f64,
+    pub length2: f64,
     // Both angles are absolute, measured from the downward vertical.
-    pub angle1: f32,
-    pub angular_velocity1: f32,
-    pub angle2: f32,
-    pub angular_velocity2: f32,
+    pub angle1: f64,
+    pub angular_velocity1: f64,
+    pub angle2: f64,
+    pub angular_velocity2: f64,
 }
 
 impl DoublePendulum {
-    pub fn energy(&self) -> f32 {
+    /// Mechanical energy in joules, with zero potential at pivot height.
+    pub fn energy(&self) -> f64 {
         let potential = -(self.mass1 + self.mass2) * GRAVITY * self.length1 * self.angle1.cos()
             - self.mass2 * GRAVITY * self.length2 * self.angle2.cos();
         let kinetic =
@@ -32,10 +34,16 @@ impl DoublePendulum {
         potential + kinetic
     }
 
+    #[cfg(feature = "gui")]
     pub fn draw<D: RaylibDraw>(&self, d: &mut D) {
         let origin = Vector2::zero();
-        let upper = Vector2::new(self.angle1.sin(), self.angle1.cos()) * self.length1;
-        let lower = upper + Vector2::new(self.angle2.sin(), self.angle2.cos()) * self.length2;
+        let upper_x = self.angle1.sin() * self.length1;
+        let upper_y = self.angle1.cos() * self.length1;
+        let upper = Vector2::new(upper_x as f32, upper_y as f32);
+        let lower = Vector2::new(
+            (upper_x + self.angle2.sin() * self.length2) as f32,
+            (upper_y + self.angle2.cos() * self.length2) as f32,
+        );
 
         d.draw_line_ex(origin, upper, 0.025, Color::DARKGRAY);
         d.draw_line_ex(upper, lower, 0.025, Color::DARKGRAY);
@@ -46,7 +54,7 @@ impl DoublePendulum {
         d.draw_circle_lines_v(lower, 0.09, Color::BLACK);
     }
 
-    pub fn update_euler(&mut self, dt: f32) {
+    pub fn update_euler(&mut self, dt: f64) {
         let [acceleration1, acceleration2] = self.angular_accelerations();
 
         self.angle1 += self.angular_velocity1 * dt;
@@ -55,7 +63,7 @@ impl DoublePendulum {
         self.angular_velocity2 += acceleration2 * dt;
     }
 
-    pub fn update_euler_cromer(&mut self, dt: f32) {
+    pub fn update_euler_cromer(&mut self, dt: f64) {
         let [acceleration1, acceleration2] = self.angular_accelerations();
 
         self.angular_velocity1 += acceleration1 * dt;
@@ -64,14 +72,14 @@ impl DoublePendulum {
         self.angle2 += self.angular_velocity2 * dt;
     }
 
-    pub fn update_rk4(&mut self, dt: f32) {
+    pub fn update_rk4(&mut self, dt: f64) {
         let state = [
             self.angle1,
             self.angular_velocity1,
             self.angle2,
             self.angular_velocity2,
         ];
-        let derivative = |state: [f32; 4]| {
+        let derivative = |state: [f64; 4]| {
             let pendulum = Self {
                 angle1: state[0],
                 angular_velocity1: state[1],
@@ -87,7 +95,7 @@ impl DoublePendulum {
         let k2 = derivative(std::array::from_fn(|i| state[i] + dt * 0.5 * k1[i]));
         let k3 = derivative(std::array::from_fn(|i| state[i] + dt * 0.5 * k2[i]));
         let k4 = derivative(std::array::from_fn(|i| state[i] + dt * k3[i]));
-        let next: [f32; 4] = std::array::from_fn(|i| {
+        let next: [f64; 4] = std::array::from_fn(|i| {
             state[i] + dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
         });
 
@@ -97,7 +105,7 @@ impl DoublePendulum {
         self.angular_velocity2 = next[3];
     }
 
-    pub fn angular_accelerations(&self) -> [f32; 2] {
+    pub fn angular_accelerations(&self) -> [f64; 2] {
         let delta = self.angle2 - self.angle1;
         let mass = self.mass1 + self.mass2;
         let denominator = mass - self.mass2 * delta.cos().powi(2);
@@ -158,7 +166,7 @@ mod tests {
             ..default_pendulum()
         };
         let [acceleration1, acceleration2] = pendulum.angular_accelerations();
-        assert!((acceleration1 + GRAVITY * 1.0_f32.sin() / pendulum.length1).abs() < 1e-5);
+        assert!((acceleration1 + GRAVITY * 1.0_f64.sin() / pendulum.length1).abs() < 1e-5);
         assert!(acceleration2.abs() < 1e-5);
     }
 
@@ -166,7 +174,7 @@ mod tests {
     fn acceleration_includes_velocity_coupling() {
         let pendulum = DoublePendulum {
             angle1: 0.0,
-            angle2: std::f32::consts::FRAC_PI_2,
+            angle2: std::f64::consts::FRAC_PI_2,
             angular_velocity1: 2.0,
             angular_velocity2: 3.0,
             ..default_pendulum()
@@ -306,15 +314,15 @@ mod tests {
                 angular_velocity1: 2.0,
                 angular_velocity2,
             };
-            let velocity1 = Vector2::new(pendulum.angle1.cos(), -pendulum.angle1.sin())
-                * pendulum.length1
-                * pendulum.angular_velocity1;
-            let velocity2 = velocity1
-                + Vector2::new(pendulum.angle2.cos(), -pendulum.angle2.sin())
-                    * pendulum.length2
-                    * pendulum.angular_velocity2;
-            let kinetic = 0.5 * pendulum.mass1 * (velocity1.x.powi(2) + velocity1.y.powi(2))
-                + 0.5 * pendulum.mass2 * (velocity2.x.powi(2) + velocity2.y.powi(2));
+            let velocity1_x = pendulum.angle1.cos() * pendulum.length1 * pendulum.angular_velocity1;
+            let velocity1_y =
+                -pendulum.angle1.sin() * pendulum.length1 * pendulum.angular_velocity1;
+            let velocity2_x =
+                velocity1_x + pendulum.angle2.cos() * pendulum.length2 * pendulum.angular_velocity2;
+            let velocity2_y =
+                velocity1_y - pendulum.angle2.sin() * pendulum.length2 * pendulum.angular_velocity2;
+            let kinetic = 0.5 * pendulum.mass1 * (velocity1_x.powi(2) + velocity1_y.powi(2))
+                + 0.5 * pendulum.mass2 * (velocity2_x.powi(2) + velocity2_y.powi(2));
             let potential = -(pendulum.mass1 + pendulum.mass2)
                 * GRAVITY
                 * pendulum.length1

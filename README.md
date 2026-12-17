@@ -37,9 +37,29 @@ display.
 - Escape: close the window.
 
 The window is resizable; the comparison grids follow the window dimensions.
-Comparison zoom remains available while paused. The original single-pendulum
-model and systems remain unchanged. New comparison and timing code lives in
-`src/comparison.rs` and `src/clock.rs`.
+Comparison zoom remains available while paused. Both original screens are
+retained; comparison and timing code lives in `src/comparison.rs` and
+`src/clock.rs`.
+
+## Shared Numerical Engine
+
+Physical states, integrators and energy use `f64`, with gravity 9.81 m/s^2.
+Only visual coordinates are converted to Raylib's `f32`. The shared library
+exports `pendulum::Pendulum` and `double_pendulum::DoublePendulum`.
+
+The single pendulum supports Euler, Euler-Cromer, velocity-Verlet (zero damping
+only), and RK4. Its `energy(mass)` uses zero potential at the downward
+equilibrium. The double supports Euler, Euler-Cromer, and RK4, retaining zero
+potential at pivot height. Euler-Cromer here is a velocity-first update, not a
+claim of a canonical symplectic scheme for the coupled double pendulum.
+
+Raylib is optional behind the default `gui` feature. The library can be compiled
+and tested without graphics dependencies:
+
+```sh
+cargo check --locked --lib --no-default-features
+cargo test --locked --lib --no-default-features
+```
 
 ## Verification
 
