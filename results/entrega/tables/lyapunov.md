@@ -1,0 +1,8 @@
+| scenario | variant | delta0 | tau_s | transient_s | accumulation_s | rtol | atol | lambda_at_100_s_inv | lambda_at_200_s_inv | lambda_final_s_inv | completed_accumulation_s | baseline_difference_s_inv | refinement_agrees_with_baseline | checkpoint_status | status | reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D1 | baseline | 1e-07 | 0.5 | 20 | 200 | 1e-11 | 1e-13 | -0.0017617327 | 0.00095122326 | 0.00095122326 | 200 |  |  | inconcluso | inconcluso | checkpoint estimates change sign |
+| D2 | baseline | 1e-07 | 0.5 | 20 | 200 | 1e-11 | 1e-13 | 0.017566104 | 0.0094631019 | 0.0094631019 | 200 |  |  | inconcluso | inconcluso | checkpoint estimate near zero |
+| D3 | baseline | 1e-07 | 0.5 | 20 | 200 | 1e-11 | 1e-13 | 1.471062 | 1.4246214 | 1.4246214 | 200 |  |  | positivo_estabilizado | positivo_estabilizado | positive checkpoints; last two agree within configured operational tolerance |
+| D3 | delta0_1e-8 | 1e-08 | 0.5 | 20 | 200 | 1e-11 | 1e-13 | 1.3113198 | 1.3050291 | 1.3050291 | 200 | -0.11959235 | True | positivo_estabilizado | positivo_estabilizado | positive checkpoints; last two agree within configured operational tolerance |
+| D3 | tau_0.25 | 1e-07 | 0.25 | 20 | 200 | 1e-11 | 1e-13 | 1.3245588 | 1.4113737 | 1.4113737 | 200 | -0.013247706 | True | positivo_estabilizado | positivo_estabilizado | positive checkpoints; last two agree within configured operational tolerance |
+| D3 | tolerances_1e-12_1e-14 | 1e-07 | 0.5 | 20 | 200 | 1e-12 | 1e-14 | 1.4291944 | 1.5323046 | 1.5323046 | 200 | 0.10768317 | True | positivo_estabilizado | positivo_estabilizado | positive checkpoints; last two agree within configured operational tolerance |

@@ -1,0 +1,4 @@
+scenario,status,reason,baseline_lambda_s_inv,refinements_checked
+D1,inconcluso,checkpoint estimates change sign,0.0009512232574110857,0
+D2,inconcluso,checkpoint estimate near zero,0.009463101943129396,0
+D3,positivo_estabilizado,positive checkpoints; last two agree within configured operational tolerance,1.4246214377405915,3

@@ -14,6 +14,28 @@ The potential-energy zero follows the reference model, so total energy can be
 negative. Positive masses and lengths are assumed; the double pendulums have no
 damping.
 
+## Recorded Results
+
+The measured delivery is indexed in [results/entrega/README.md](results/entrega/README.md).
+Its manifest records numerical implementation commit
+`719f5cc29708346c5d4ce33cf9a92bec37ff979c` and the exact configuration/environment.
+
+- All 84 base cases reached 60 s with finite exported data: 48 single, 36 double.
+- All 756 benchmark samples completed and exceeded 20 ms; these measure repeated
+  2-second integrations, not the base trajectories' runtime.
+- Of 84 short-window angular RMSE metrics, 80 are usable and 4 are reference-limited.
+- Double-pendulum horizons: 22 observed, 13 not observed in the interval, and 1
+  limited by reference validity. D3's verified reference prefix ends at 8.98 s.
+- Lyapunov D1 and D2 remain inconclusive. D3's baseline estimate at 200 s is
+  approximately 1.4246 s^-1, with three corroborating refinements under the
+  documented operational criteria. This is finite-time evidence, not a proof
+  of asymptotic chaos.
+
+Completing a finite trajectory does not imply numerical accuracy or energy
+conservation; in particular, Euler exhibits substantial long-term energy drift.
+The index links all raw data, tables, 10 figures in PNG and PDF (20 files), logs,
+and limitations.
+
 ## Run
 
 ```sh

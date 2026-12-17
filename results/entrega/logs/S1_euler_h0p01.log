@@ -1,0 +1,7 @@
+COMMAND: /home/all23tor/projects/pendulum/target/release/experiments --model single --method euler --step 0.01 --duration 60.0 --sample-interval 0.02 --gravity 9.81 --angle1 0.1 --omega1 0.0 --mass1 1.0 --length1 1.0 --output /home/all23tor/projects/pendulum/results/entrega/trajectories/S1_euler_h0p01.csv --summary /home/all23tor/projects/pendulum/results/entrega/summaries/S1_euler_h0p01.json --damping 0.0 --benchmark-output /home/all23tor/projects/pendulum/results/entrega/benchmark_samples/S1_euler_h0p01.csv --benchmark-duration 2.0 --benchmark-samples 9 --benchmark-min-ms 20.0
+
+STDOUT:
+
+STDERR:
+
+EXIT: 0

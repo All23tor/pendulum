@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "runs_analyzed": 84,
+  "missing_runs": [],
+  "run_status_counts": {
+    "completed": 84
+  },
+  "rmse_status_counts": {
+    "limitada_por_referencia": 4,
+    "ok": 80
+  },
+  "horizon_status_counts": {
+    "no_observado_en_intervalo": 13,
+    "observado": 22,
+    "referencia_no_confiable": 1
+  },
+  "issues": [],
+  "conventions": [
+    "Angular RMSE averages squared wrapped errors over all arms and all samples of the complete common window, including t=0.",
+    "Elliptic reference discrepancy is zero by construction, not a floating-point error bound.",
+    "DOP853 principal/refined agreement is an operational check, not a proof of accuracy.",
+    "Reference prefix stops permanently at first distance >= valid_distance.",
+    "Sustained horizons use consecutive exported samples strictly above threshold; no sub-sample claim is made.",
+    "A confirmed crossing preceding a later execution failure remains observado; run status remains in metrics/runs.",
+    "Benchmark quartiles use numpy.percentile linear interpolation; incomplete sample sets are not ranked.",
+    "Integration cost is per-step cost times measured steps_per_integration; cost-vs-accuracy converts ns to us.",
+    "Only a final valid off-grid endpoint may be excluded from reference comparisons; raw trajectory/energy curves retain it. Comparison intervals are recorded per run.",
+    "Full-step energy maxima are copied only from summary JSON, never reconstructed from sampled curves."
+  ]
+}

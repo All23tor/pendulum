@@ -1,0 +1,7 @@
+COMMAND: /home/all23tor/projects/pendulum/target/release/experiments --model double --method rk4 --step 0.01 --duration 60.0 --sample-interval 0.02 --gravity 9.81 --angle1 0.1 --omega1 0.0 --mass1 1.0 --length1 1.0 --output /home/all23tor/projects/pendulum/results/entrega/trajectories/D1_rk4_h0p01.csv --summary /home/all23tor/projects/pendulum/results/entrega/summaries/D1_rk4_h0p01.json --mass2 1.0 --length2 1.0 --angle2 0.12 --omega2 0.0 --benchmark-output /home/all23tor/projects/pendulum/results/entrega/benchmark_samples/D1_rk4_h0p01.csv --benchmark-duration 2.0 --benchmark-samples 9 --benchmark-min-ms 20.0
+
+STDOUT:
+
+STDERR:
+
+EXIT: 0

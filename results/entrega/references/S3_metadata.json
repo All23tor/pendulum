@@ -1,0 +1,14 @@
+{
+  "scenario": "S3",
+  "kind": "analitica_ellipj",
+  "reference_valid_until_s": 60.0,
+  "omega_scale_rad_s": 3.132091952673165,
+  "valid_distance": 0.001,
+  "rtol": null,
+  "atol": null,
+  "refined_rtol": null,
+  "refined_atol": null,
+  "period_s": 3.1297934315116716,
+  "energy_zero": "downward equilibrium",
+  "prefix_is_operational_not_accuracy_guarantee": true
+}

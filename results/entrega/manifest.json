@@ -1,0 +1,46 @@
+{
+  "code_commit": "719f5cc29708346c5d4ce33cf9a92bec37ff979c",
+  "started_at": "2026-12-16T20:32:38.547921-05:00",
+  "timezone": "America/Lima",
+  "system": "Linux-7.2.14-arch1-1-x86_64-with-glibc2.44",
+  "machine": "x86_64",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "logical_cpus": 12,
+  "memory_total": "15679436 kB",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "python": "3.14.9 (main, Oct 25 2026, 14:52:47) [GCC 16.2.1 20260810]",
+  "python_executable": "/usr/bin/python3",
+  "python_packages": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "build_command": [
+    "cargo",
+    "build",
+    "--release",
+    "--locked",
+    "--no-default-features",
+    "--bin",
+    "experiments"
+  ],
+  "profile": "release",
+  "features": "no-default-features",
+  "rustflags": "",
+  "config_sha256": "653d9df2a17cdce31ec6f8506bebcf85f41cdda5e434b8835a6f96ba9fd37030",
+  "tracked_worktree_diff": "",
+  "benchmark_execution": "Serial on the same host. System load, CPU scaling and OS scheduling are uncontrolled.",
+  "benchmark_scope": "Rust Instant: resets, black_box states, preselected integrator, loop bookkeeping and finite-state checks; excludes energy, I/O, Python, calibration and warmup.",
+  "gui_parameters": {
+    "single_length_m": 15.0,
+    "single_initial_angle_rad": 0.0,
+    "double_mass1_kg": 1.0,
+    "double_mass2_kg": 0.65,
+    "double_length1_m": 1.0,
+    "double_length2_m": 0.3,
+    "double_angle1_rad": "1.0 + index*0.01, index=0..4",
+    "double_angle2_rad": 1.7,
+    "note": "GUI parameters differ from the tabulated experiments; no GUI capture is experiment data."
+  }
+}

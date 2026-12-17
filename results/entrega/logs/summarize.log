@@ -1,0 +1,8 @@
+COMMAND: /usr/bin/python3 /home/all23tor/projects/pendulum/scripts/summarize.py --input /home/all23tor/projects/pendulum/results/entrega
+
+STDOUT:
+Wrote /home/all23tor/projects/pendulum/results/entrega/README.md
+
+STDERR:
+
+EXIT: 0

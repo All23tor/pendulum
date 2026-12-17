@@ -1,0 +1,24 @@
+{
+  "finished_at": "2026-12-16T20:34:14.495543-05:00",
+  "expected_cases": 84,
+  "recorded_cases": 84,
+  "status_counts": {
+    "completed": 84
+  },
+  "benchmark_sample_rows": 756,
+  "stage_exit_codes": {
+    "analysis": 0,
+    "lyapunov": 0
+  },
+  "invocation": [
+    "/usr/bin/python3",
+    "scripts/run_experiments.py",
+    "--config",
+    "configs/experiments.json",
+    "--output",
+    "results/entrega",
+    "--all"
+  ],
+  "resume": false,
+  "benchmarks_skipped": false
+}

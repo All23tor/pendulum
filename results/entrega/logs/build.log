@@ -1,0 +1,8 @@
+COMMAND: cargo build --release --locked --no-default-features --bin experiments
+
+STDOUT:
+
+STDERR:
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+EXIT: 0

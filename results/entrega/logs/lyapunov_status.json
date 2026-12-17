@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "scenarios": [
+    {
+      "scenario": "D1",
+      "status": "inconcluso",
+      "reason": "checkpoint estimates change sign",
+      "baseline_lambda_s_inv": 0.0009512232574110857,
+      "refinements_checked": 0
+    },
+    {
+      "scenario": "D2",
+      "status": "inconcluso",
+      "reason": "checkpoint estimate near zero",
+      "baseline_lambda_s_inv": 0.009463101943129396,
+      "refinements_checked": 0
+    },
+    {
+      "scenario": "D3",
+      "status": "positivo_estabilizado",
+      "reason": "positive checkpoints; last two agree within configured operational tolerance",
+      "baseline_lambda_s_inv": 1.4246214377405915,
+      "refinements_checked": 3
+    }
+  ],
+  "issues": [],
+  "operational_criteria": "Finite-distance Benettin estimates for the double-pendulum scenarios.\n\nRun: python scripts/lyapunov.py --config configs/experiments.json --output ROOT\nOperational stabilization (not a theorem): the last two configured checkpoints\nmust be positive, farther than near_zero_threshold from zero, and differ by no\nmore than max(absolute tolerance, relative tolerance * max(abs(estimates))).\nEvery D3 one-at-a-time refinement must pass that same checkpoint test and its\nfinal estimate must agree with baseline under the same tolerance. Otherwise\nthe scenario is inconcluso. No claim of chaos is made from integrator mismatch.\n",
+  "limitations": [
+    "Finite-distance, finite-time estimates, not a proof of asymptotic chaos.",
+    "D1/D2 have baseline checkpoint checks only; D3 has three separate one-parameter refinements.",
+    "Transient is renormalized but never accumulated; checkpoints are time after transient.",
+    "Intervals ending at checkpoints/transient/final time may be shorter than tau.",
+    "Near-zero, negative, sign-changing, unstable, or uncorroborated D3 results remain inconcluso."
+  ]
+}

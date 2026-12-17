@@ -1,0 +1,14 @@
+{
+  "scenario": "D3",
+  "kind": "DOP853_principal_refinada",
+  "reference_valid_until_s": 8.98,
+  "omega_scale_rad_s": 3.132091952673165,
+  "valid_distance": 0.001,
+  "rtol": 1e-10,
+  "atol": 1e-12,
+  "refined_rtol": 1e-12,
+  "refined_atol": 1e-14,
+  "period_s": null,
+  "energy_zero": "pivot height",
+  "prefix_is_operational_not_accuracy_guarantee": true
+}

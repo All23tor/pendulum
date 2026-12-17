@@ -1,0 +1,53 @@
+{
+  "gravity": 9.81,
+  "single": {"mass": 1.0, "length": 1.0, "damping": 0.0},
+  "double": {"mass1": 1.0, "length1": 1.0, "mass2": 1.0, "length2": 1.0},
+  "duration_s": 60.0,
+  "sample_interval_s": 0.02,
+  "error_window_s": 2.0,
+  "steps": {
+    "single": [0.02, 0.01, 0.005, 0.0025],
+    "double": [0.01, 0.005, 0.0025, 0.00125]
+  },
+  "methods": {
+    "single": ["euler", "euler_cromer", "verlet", "rk4"],
+    "double": ["euler", "euler_cromer", "rk4"]
+  },
+  "scenarios": [
+    {"id": "S1", "model": "single", "angles": [0.10], "velocities": [0.0]},
+    {"id": "S2", "model": "single", "angles": [1.00], "velocities": [0.0]},
+    {"id": "S3", "model": "single", "angles": [2.40], "velocities": [0.0]},
+    {"id": "D1", "model": "double", "angles": [0.10, 0.12], "velocities": [0.0, 0.0]},
+    {"id": "D2", "model": "double", "angles": [1.40, 1.00], "velocities": [0.0, 0.0]},
+    {"id": "D3", "model": "double", "angles": [2.50, -2.00], "velocities": [0.0, 0.0]}
+  ],
+  "benchmark": {"duration_s": 2.0, "warmup_blocks": 1, "samples": 9, "min_sample_ms": 20.0},
+  "reference": {
+    "rtol": 1e-10,
+    "atol": 1e-12,
+    "refined_rtol": 1e-12,
+    "refined_atol": 1e-14,
+    "valid_distance": 1e-3,
+    "dominance_ratio": 0.1
+  },
+  "horizon": {"threshold": 0.1, "sustain_s": 0.1},
+  "lyapunov_refinements": {
+    "D3": [
+      {"variant": "delta0_1e-8", "delta0": 1e-8},
+      {"variant": "tau_0.25", "tau_s": 0.25},
+      {"variant": "tolerances_1e-12_1e-14", "rtol": 1e-12, "atol": 1e-14}
+    ]
+  },
+  "lyapunov": {
+    "delta0": 1e-7,
+    "tau_s": 0.5,
+    "transient_s": 20.0,
+    "accumulation_s": 200.0,
+    "rtol": 1e-11,
+    "atol": 1e-13,
+    "checkpoints_s": [100.0, 200.0],
+    "near_zero_threshold": 0.02,
+    "stability_relative_tolerance": 0.2,
+    "stability_absolute_tolerance": 0.02
+  }
+}

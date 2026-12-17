@@ -1,0 +1,14 @@
+COMMAND: /usr/bin/python3 /home/all23tor/projects/pendulum/scripts/analyze.py --input /home/all23tor/projects/pendulum/results/entrega
+
+STDOUT:
+Analyzing S1
+Analyzing S2
+Analyzing S3
+Analyzing D1
+Analyzing D2
+Analyzing D3
+Analysis complete: 84 rows, 0 issues; see logs/analysis_status.json
+
+STDERR:
+
+EXIT: 0

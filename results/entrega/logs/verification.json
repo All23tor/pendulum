@@ -1,0 +1,58 @@
+{
+  "code_commit": "719f5cc29708346c5d4ce33cf9a92bec37ff979c",
+  "commands_checked": [
+    {"command": "cargo fmt --all -- --check", "status": "passed"},
+    {"command": "cargo check --locked --lib --no-default-features", "status": "passed"},
+    {"command": "cargo build --release --locked --no-default-features --bin experiments", "status": "passed"},
+    {"command": "cargo test --locked --no-default-features", "status": "passed", "tests_passed": 10},
+    {"command": "cargo test --locked", "status": "passed", "tests_passed": 18},
+    {"command": "cargo build --locked --bin pendulum", "status": "passed"},
+    {"command": "cargo clippy --locked --all-targets", "status": "passed_with_warning", "warning": "Existing PhaseDiagram::new has no Default implementation; no automatic cleanup applied."},
+    {"command": "python3 -m py_compile scripts/run_experiments.py scripts/analyze.py scripts/lyapunov.py scripts/summarize.py", "status": "passed"}
+  ],
+  "smoke_integrations": [
+    {"model": "single", "method": "verlet", "step_s": 0.005, "duration_s": 0.1, "angle1_rad": 1.0, "status": "completed_finite"},
+    {"model": "double", "method": "rk4", "step_s": 0.005, "duration_s": 0.1, "angles_rad": [1.4, 1.0], "status": "completed_finite"}
+  ],
+  "final_artifact_audit": {
+    "scope": "One-off read-only CSV/JSON/NumPy checks; no additional test suite or SciPy reference integrations.",
+    "expected_and_completed_cases": 84,
+    "single_cases": 48,
+    "double_cases": 36,
+    "trajectory_samples_each": 3001,
+    "trajectory_samples_total": 252084,
+    "finite_full_precision_numeric_cells": 1224408,
+    "single_second_arm_fields": "empty",
+    "time_grid": "0 through 60 seconds, inclusive, at 0.02-second spacing",
+    "energy_checks": "Physical formulas, initial energies, scales, normalization and full-step maxima versus sampled lower bounds agree. Fine-step maxima were not independently reconstructed.",
+    "benchmark_rows": 756,
+    "benchmark_rows_each_case": 9,
+    "benchmark_minimum_elapsed_ns": 28220693,
+    "benchmark_minimum_run": "D3_euler_h0p0025",
+    "benchmark_minimum_sample_index": 8,
+    "benchmark_statistics": "Recomputed medians, quartiles and IQR agree with all 84 Rust summaries and analysis tables; effective_steps equals repetitions times steps_per_integration.",
+    "metrics": 84,
+    "metrics_window_samples": 101,
+    "rmse_usable": 80,
+    "rmse_reference_limited": 4,
+    "horizons": {"observado": 22, "no_observado_en_intervalo": 13, "referencia_no_confiable": 1},
+    "lyapunov_variants": 6,
+    "lyapunov_checkpoints": 12,
+    "lyapunov_curve_rows": 3080,
+    "figure_files": 20,
+    "data_mismatches_found": 0
+  },
+  "visual_checks": {
+    "figures_inspected": ["convergence.png", "cost_vs_accuracy.png", "horizons.png", "lyapunov.png"],
+    "result": "Axes, units, methods, steps and status legends were inspected. Overlapping log ticks and horizon annotations were corrected before the final full rerun.",
+    "gui": "Both screens launched with the shared f64 engine. Discrete W presses followed by R moved the original bob. Tab switching, comparison pause/resume and zoom were observed. Escape exited with status 0.",
+    "gui_limitations": "Short smoke only; no full GUI regression or proof of time evolution for the single screen. Temporary screenshots are illustrations, not measured experiment data, and are not part of this delivery."
+  },
+  "limitations": [
+    "No timing claim is made for the 60-second base trajectories.",
+    "Benchmark scope includes finite-state checks and state reset overhead; OS scheduling and CPU scaling were not controlled.",
+    "Agreement between two DOP853 references is an operational criterion, not an exact-error bound.",
+    "Lyapunov estimates are finite-distance and finite-time; inconclusive cases were not forced into a chaos classification.",
+    "The final audit did not rerun independent reference integrations or reconstruct full-step energy extrema."
+  ]
+}

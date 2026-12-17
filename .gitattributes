@@ -1,0 +1,2 @@
+# Preserve CSV bytes (including standard CRLF records) for recorded SHA-256 hashes.
+*.csv -text whitespace=cr-at-eol

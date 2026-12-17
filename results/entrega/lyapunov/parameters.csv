@@ -1,0 +1,7 @@
+scenario,delta0,tau_s,transient_s,accumulation_s,rtol,atol,checkpoints_s,near_zero_threshold,stability_relative_tolerance,stability_absolute_tolerance,variant,gravity_m_s2,mass1,length1,mass2,length2,initial_angles_rad,initial_velocities_rad_s,initial_direction,solver,state_order,omega_scale_rad_s
+D1,1e-07,0.5,20.0,200.0,1e-11,1e-13,"[100.0, 200.0]",0.02,0.2,0.02,baseline,9.81,1.0,1.0,1.0,1.0,"[0.1, 0.12]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165
+D2,1e-07,0.5,20.0,200.0,1e-11,1e-13,"[100.0, 200.0]",0.02,0.2,0.02,baseline,9.81,1.0,1.0,1.0,1.0,"[1.4, 1.0]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165
+D3,1e-07,0.5,20.0,200.0,1e-11,1e-13,"[100.0, 200.0]",0.02,0.2,0.02,baseline,9.81,1.0,1.0,1.0,1.0,"[2.5, -2.0]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165
+D3,1e-08,0.5,20.0,200.0,1e-11,1e-13,"[100.0, 200.0]",0.02,0.2,0.02,delta0_1e-8,9.81,1.0,1.0,1.0,1.0,"[2.5, -2.0]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165
+D3,1e-07,0.25,20.0,200.0,1e-11,1e-13,"[100.0, 200.0]",0.02,0.2,0.02,tau_0.25,9.81,1.0,1.0,1.0,1.0,"[2.5, -2.0]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165
+D3,1e-07,0.5,20.0,200.0,1e-12,1e-14,"[100.0, 200.0]",0.02,0.2,0.02,tolerances_1e-12_1e-14,9.81,1.0,1.0,1.0,1.0,"[2.5, -2.0]","[0.0, 0.0]",first angle,DOP853,"theta1,omega1,theta2,omega2",3.132091952673165

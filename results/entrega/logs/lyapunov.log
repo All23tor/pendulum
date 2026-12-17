@@ -1,0 +1,14 @@
+COMMAND: /usr/bin/python3 /home/all23tor/projects/pendulum/scripts/lyapunov.py --config /home/all23tor/projects/pendulum/results/entrega/config.json --output /home/all23tor/projects/pendulum/results/entrega
+
+STDOUT:
+Lyapunov D1 baseline
+Lyapunov D2 baseline
+Lyapunov D3 baseline
+Lyapunov D3 delta0_1e-8
+Lyapunov D3 tau_0.25
+Lyapunov D3 tolerances_1e-12_1e-14
+Lyapunov complete: 6 variants, 0 failures; see lyapunov/estimates.csv
+
+STDERR:
+
+EXIT: 0
