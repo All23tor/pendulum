@@ -31,6 +31,13 @@
     "dominance_ratio": 0.1
   },
   "horizon": {"threshold": 0.1, "sustain_s": 0.1},
+  "lyapunov_refinements": {
+    "D3": [
+      {"variant": "delta0_1e-8", "delta0": 1e-8},
+      {"variant": "tau_0.25", "tau_s": 0.25},
+      {"variant": "tolerances_1e-12_1e-14", "rtol": 1e-12, "atol": 1e-14}
+    ]
+  },
   "lyapunov": {
     "delta0": 1e-7,
     "tau_s": 0.5,

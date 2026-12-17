@@ -136,6 +136,37 @@ steps, while plotted energy curves use the exported samples.
 chosen results directory. Missing or failed cases are retained with explicit
 statuses, including incomplete windows and final off-grid failure endpoints.
 
+## Horizons and Lyapunov
+
+For the double pendulum, the numerical horizon is a normalized distance above
+0.1 sustained for 0.1 s, restricted to the verified reference prefix. An
+unconfirmed or unobserved crossing is not reported as a horizon of 60 s.
+`horizons.csv` distinguishes observed crossings, observation limits, failed
+executions and unreliable references.
+
+Lyapunov uses an independent DOP853 base/perturbed pair, renormalized every
+0.5 s at normalized separation 1e-7. The 20-second transient is excluded from
+accumulation; estimates at 100 and 200 seconds and three separate D3 refinements
+are retained. Parameters, near-zero/stabilization criteria and refinements are
+explicit in `configs/experiments.json`. Near-zero, sign-changing, unstable or
+uncorroborated values remain `inconcluso`; finite-time positive estimates are
+not proofs of asymptotic chaos.
+
+Run every stage, or repeat analysis stages without rerunning trajectories:
+
+```sh
+python3 scripts/run_experiments.py --config configs/experiments.json --output results/entrega --all
+python3 scripts/analyze.py --input results/entrega
+python3 scripts/lyapunov.py --config results/entrega/config.json --output results/entrega
+python3 scripts/summarize.py --input results/entrega
+```
+
+The controller preserves completed outputs if a later stage fails. It records
+the committed code SHA, exact configuration, environment, commands and statuses,
+then generates a results index even for partial runs. CSV, Markdown tables and
+PNG/PDF figures remain under `results/entrega/`, including inconclusive results.
+The index distinguishes missing stages from executed but inconclusive analyses.
+
 ## Verification
 
 ```sh

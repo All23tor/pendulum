@@ -252,7 +252,10 @@ def main():
         "resume": args.resume, "benchmarks_skipped": args.skip_benchmarks,
     })
     print(f"Finished: {len(runs)}/{total} cases, {counts}; {len(samples)} benchmark samples", flush=True)
-    return int(any(value != 0 for value in stages.values()) or any(
+    index_status = run_command([sys.executable, str(ROOT / "scripts/summarize.py"), "--input", str(output)],
+                               output / "logs/summarize.log")
+    print(f"Results index: {output / 'README.md'} (exit {index_status})", flush=True)
+    return int(index_status != 0 or any(value != 0 for value in stages.values()) or any(
         row["status"] == "runner_failed" or row.get("benchmark_status") == "failed" for row in runs))
 
 
