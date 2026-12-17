@@ -61,6 +61,49 @@ cargo check --locked --lib --no-default-features
 cargo test --locked --lib --no-default-features
 ```
 
+## Experiments
+
+The configuration in `configs/experiments.json` defines six scenarios and 84
+method/step combinations. The experimental binary calls the same physical
+integrators as the GUI, without frame timing or Raylib dependencies.
+
+```sh
+cargo build --release --locked --no-default-features --bin experiments
+python3 scripts/run_experiments.py --config configs/experiments.json --output results/entrega
+```
+
+The controller builds once in release mode, then runs cases serially. Commit
+source/configuration changes before execution: the manifest records the code
+commit and the controller rejects a dirty numerical implementation. Use
+`--resume` to reuse complete recorded cases with identical source/configuration;
+`--skip-build` reuses an already-built release binary. `--skip-benchmarks` skips
+new measurements without removing existing benchmark evidence on resume.
+
+Every trajectory includes its initial state and samples every 0.02 s. The CSV
+schema is `time_s,theta1_rad,omega1_rad_s,theta2_rad,omega2_rad_s,energy_j`;
+second-arm fields are empty for the single pendulum. Times are integer-step
+multiples and numbers retain `f64` precision. Failures preserve the valid prefix,
+including its final valid endpoint, and remain in `runs.csv` with an explicit
+status. JSON summaries record energy maxima over **all** physical steps.
+
+Benchmarks measure repeated **2-second integrations**, not the 60-second
+trajectories. Each has a calibration, one warmup block, and nine measured samples
+of at least 20 ms. Timing includes resets, `black_box`, integrator calls,
+bookkeeping and finite-state checks, but excludes energy, I/O, rendering, Python,
+calibration, retries and warmup. Samples that cannot meet the timing target or
+whose integration fails remain explicitly marked rather than ranked as valid.
+`benchmarks.csv` retains raw times, repetitions, effective step counts and retries.
+
+The binary also accepts individual named-argument runs, for example:
+
+```sh
+target/release/experiments --model single --method verlet --step 0.005 --duration 0.1 --sample-interval 0.02 --angle1 1 --output single.csv --summary single.json
+```
+
+Masses and lengths default to 1 in SI units, velocities and damping to zero,
+and gravity is fixed at 9.81 m/s^2. Verlet is rejected for the double pendulum
+and for a damped single pendulum.
+
 ## Verification
 
 ```sh
