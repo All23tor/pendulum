@@ -104,6 +104,38 @@ Masses and lengths default to 1 in SI units, velocities and damping to zero,
 and gravity is fixed at 9.81 m/s^2. Verlet is rejected for the double pendulum
 and for a damped single pendulum.
 
+## Independent Analysis
+
+Python 3 with NumPy, SciPy and Matplotlib is required. The tested package
+versions are in `scripts/requirements.txt`; install them in a virtual environment
+if they are not already available.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+python3 scripts/analyze.py --input results/entrega
+```
+
+When using the virtual environment, replace `python3` in all experiment commands
+with `.venv/bin/python`. Analysis uses SciPy elliptic functions for the simple
+pendulum and independently derived mass-matrix equations with DOP853 for the
+double. It saves both tolerance levels and their discrepancy. The double's
+verified reference prefix ends before their normalized distance reaches 1e-3;
+this operational agreement criterion is not a guarantee of global accuracy.
+
+Angular RMSE, maximum error and observed convergence orders use the complete
+0--2 s window and wrapped angular differences. Reference discrepancies exceeding
+10% of a measured error mark that metric `limitada_por_referencia`; such metrics
+are not used to rank accuracy or infer convergence. A valid short-window metric
+can belong to a trajectory that fails later in the 60-second run; both statuses
+remain recorded. The cost-versus-accuracy graph uses the cost of the same
+2-second integration, not just cost per step. Energy maxima come from all Rust
+steps, while plotted energy curves use the exported samples.
+
+`metrics.csv`, `references/`, `tables/` and PNG/PDF figures are written under the
+chosen results directory. Missing or failed cases are retained with explicit
+statuses, including incomplete windows and final off-grid failure endpoints.
+
 ## Verification
 
 ```sh
